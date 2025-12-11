@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>お問い合わせ - 久留米大学 講義レビューサイト</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:#f3f4f6;
+      color:#111827;
+    }
+
+    header {
+      background:#111827;
+      color:#f9fafb;
+      padding:16px;
+      text-align:center;
+    }
+
+    header h1 {
+      margin:0;
+      font-size:20px;
+    }
+    header p {
+      margin:4px 0 0;
+      font-size:12px;
+      color:#9ca3af;
+    }
+
+    main {
+      max-width:720px;
+      margin:24px auto 40px;
+      padding:0 16px;
+    }
+
+    .card {
+      background:#fff;
+      border-radius:16px;
+      padding:20px;
+      box-shadow:0 10px 25px rgba(0,0,0,.04);
+    }
+
+    .field {
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      margin-bottom:14px;
+    }
+
+    label {
+      font-size:14px;
+      font-weight:600;
+      color:#374151;
+    }
+
+    input, select, textarea {
+      border-radius:12px;
+      border:1px solid #d1d5db;
+      padding:12px 12px;
+      font-size:15px;
+      background:#f9fafb;
+      font-family:inherit;
+      width:100%;
+      box-sizing:border-box;
+    }
+
+    textarea {
+      min-height:140px;
+      resize:vertical;
+    }
+
+    button {
+      border:none;
+      border-radius:999px;
+      padding:14px 26px;
+      font-size:16px;
+      font-weight:600;
+      background:#111827;
+      color:#f9fafb;
+      cursor:pointer;
+      display:block;
+      margin:8px auto 0;
+      width:100%;
+      max-width:260px;
+      touch-action: manipulation; /* スマホでのタップ反応を安定させる */
+    }
+
+    button:active {
+      transform: translateY(1px);
+      opacity:0.9;
+    }
+
+    a {
+      color:#2563eb;
+      font-size:13px;
+      text-decoration:none;
+    }
+
+    a:hover {
+      text-decoration:underline;
+    }
+
+    /* ===== スマホ用レイアウト調整 ===== */
+    @media (max-width:640px) {
+      header {
+        padding:14px 10px;
+      }
+      header h1 {
+        font-size:18px;
+      }
+      header p {
+        font-size:11px;
+      }
+
+      main {
+        margin:16px auto 28px;
+        padding:0 12px;
+      }
+
+      .card {
+        padding:18px 14px;
+        border-radius:14px;
+      }
+
+      label {
+        font-size:13px;
+      }
+
+      input, select, textarea {
+        font-size:14px;
+      }
+
+      button {
+        font-size:15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>お問い合わせフォーム</h1>
+    <p>講義レビューサイトに関する質問や要望があればこちらから。</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <form id="contact-form">
+        <div class="field">
+          <label for="faculty">学部</label>
+          <select id="faculty">
+            <option value="">選択してください</option>
+            <option value="文学部">文学部</option>
+            <option value="人間健康学部">人間健康学部</option>
+            <option value="法学部">法学部</option>
+            <option value="経済学部">経済学部</option>
+            <option value="商学部">商学部</option>
+            <option value="医学部">医学部</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="dept">学科</label>
+          <input type="text" id="dept" placeholder="例）経済学科" />
+        </div>
+
+        <div class="field">
+          <label for="subject">件名 <span style="color:#dc2626;">*</span></label>
+          <input type="text" id="subject" required />
+        </div>
+
+        <div class="field">
+          <label for="body">問い合わせ内容 <span style="color:#dc2626;">*</span></label>
+          <textarea id="body" required></textarea>
+        </div>
+
+        <!-- スマホでも確実に反応するように type="button" + onclick -->
+        <button type="button" onclick="submitInquiry()">送信して保存</button>
+      </form>
+
+      <p style="margin-top:18px; font-size:13px; text-align:center;">
+        <a href="index.html">← ホーム（講義レビュー一覧）に戻る</a>
+      </p>
+    </div>
+  </main>
+
+  <script>
+    const contactForm = document.getElementById("contact-form");
+
+    function loadInquiries() {
+      const raw = localStorage.getItem("kurudai_inquiries");
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveInquiries(list) {
+      localStorage.setItem("kurudai_inquiries", JSON.stringify(list));
+    }
+
+    // ボタンから直接呼ぶ関数（スマホでも確実に動くように）
+    function submitInquiry() {
+      const faculty = document.getElementById("faculty").value.trim();
+      const dept = document.getElementById("dept").value.trim();
+      const subject = document.getElementById("subject").value.trim();
+      const body = document.getElementById("body").value.trim();
+
+      if (!subject || !body) {
+        alert("件名と問い合わせ内容は必須です。");
+        return;
+      }
+
+      const list = loadInquiries();
+      const now = Date.now();
+
+      list.push({
+        id: now,
+        faculty: faculty,
+        dept: dept,
+        subject: subject,
+        body: body,
+        createdAt: now
+      });
+
+      saveInquiries(list);
+
+      alert("お問い合わせを保存しました。");
+      contactForm.reset();
+    }
+  </script>
+</body>
+</html>

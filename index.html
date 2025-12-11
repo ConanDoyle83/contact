@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>久留米大学 講義評価サイト</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: #111827;
+      color: #f9fafb;
+      padding: 16px 16px;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .faculty-grid,
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .faculty-btn,
+    .dept-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      background: #e5e7eb;
+      color: #111827;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+        background 0.1s ease;
+      text-align: center;
+    }
+
+    .faculty-btn:hover,
+    .dept-btn:hover {
+      background: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    .faculty-btn:active,
+    .dept-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .muted {
+      font-size: 13px;
+      color: #6b7280;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: #f9fafb;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      white-space: nowrap;
+      color: #4b5563;
+      font-weight: 600;
+    }
+
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: none;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    }
+    .contact-btn:hover {
+      background: #030712;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+    }
+
+    /* ===== スマホ用レイアウト調整 ===== */
+    @media (max-width: 640px) {
+      header {
+        padding: 12px 10px;
+      }
+
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      header h1 {
+        font-size: 18px;
+      }
+
+      header p {
+        font-size: 11px;
+      }
+
+      .header-right {
+        width: 100%;
+        align-items: stretch;
+      }
+
+      #global-search-form {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      #global-search-input {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 14px;
+      }
+
+      #global-search-form button {
+        width: 100%;
+      }
+
+      main {
+        margin: 16px auto 28px;
+        padding: 0 10px;
+      }
+
+      .card {
+        border-radius: 14px;
+        padding: 16px 14px;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.04);
+      }
+
+      .card h2 {
+        font-size: 16px;
+      }
+
+      .card p {
+        font-size: 12px;
+      }
+
+      .faculty-grid,
+      .dept-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .faculty-btn,
+      .dept-btn {
+        width: 100%;
+        border-radius: 999px;
+        padding: 12px 10px;
+        font-size: 14px;
+      }
+
+      .table-wrapper {
+        margin-top: 8px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      .contact-btn {
+        width: 100%;
+        max-width: 280px;
+        margin-top: 8px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>久留米大学 講義評価サイト</h1>
+        <p>大学生専用｜みんなのリアルな講義レビューを共有する場所</p>
+      </div>
+
+      <!-- 右上：全学部・全学科 検索（少し大きめ） -->
+      <div class="header-right">
+        <form id="global-search-form" style="display:flex; gap:8px;">
+          <input
+            type="text"
+            id="global-search-input"
+            placeholder="講義名・先生名で検索（全学部）"
+            style="padding:10px 18px; border-radius:999px; border:1px solid #4b5563; font-size:15px; min-width:320px; background:#f9fafb; color:#111827;"
+          />
+          <button
+            type="submit"
+            style="border:none; border-radius:999px; padding:10px 16px; font-size:14px; background:#f9fafb; color:#111827; cursor:pointer;"
+          >
+            検索
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 学部選択 -->
+    <div class="card">
+      <h2>学部を選んでください</h2>
+      <p class="muted">学部 → 学科 → 講義の順にレビューを書いていきます。</p>
+
+      <div class="faculty-grid">
+        <button class="faculty-btn" data-faculty="文学部">
+          文学部
+        </button>
+        <button class="faculty-btn" data-faculty="人間健康学部">
+          人間健康学部
+        </button>
+        <button class="faculty-btn" data-faculty="法学部">
+          法学部
+        </button>
+        <button class="faculty-btn" data-faculty="経済学部">
+          経済学部
+        </button>
+        <button class="faculty-btn" data-faculty="商学部">
+          商学部
+        </button>
+        <button class="faculty-btn" data-faculty="医学部">
+          医学部
+        </button>
+      </div>
+    </div>
+
+    <!-- 学科選択 -->
+    <div class="card" id="department-card" style="display: none;">
+      <h2>
+        <span id="selected-faculty-name"></span> の学科を選んでください
+      </h2>
+      <p>学科を選ぶと、その学科の講義レビュー登録ページに進みます。</p>
+
+      <div class="dept-grid" id="department-grid">
+        <!-- JSで学科ボタンが入る -->
+      </div>
+    </div>
+
+    <!-- 全学部・全学科 検索結果カード -->
+    <div class="card" id="search-result-card" style="display:none;">
+      <h2>検索結果</h2>
+      <p class="muted" id="search-result-message">
+        講義名または先生名で検索できます。
+      </p>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>学部</th>
+              <th>学科</th>
+              <th>講義名</th>
+              <th>先生</th>
+            </tr>
+          </thead>
+          <tbody id="search-result-body">
+            <!-- JSで行を追加 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- お問い合わせカード（下のほう & 少し大きめ） -->
+    <div class="card" style="margin-top:24px;">
+      <h2 style="font-size:20px;">お問い合わせ</h2>
+      <p style="font-size:14px;">
+        サイトの使い方や機能追加の要望、「この講義も追加してほしい！」などあれば、<br />
+        気軽にお問い合わせフォームから送ってください。
+      </p>
+      <a href="contact1.html" class="contact-btn">お問い合わせフォームを開く</a>
+    </div>
+  </main>
+
+  <!-- Supabase ライブラリ -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <script>
+    const { createClient } = supabase;
+
+    const SUPABASE_URL = "https://eyupurgwqwvqbycixefs.supabase.co";
+    const SUPABASE_ANON_KEY =
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5dXB1cmd3cXd2cWJ5Y2l4ZWZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUzOTE0NDcsImV4cCI6MjA4MDk2NzQ0N30.M_iHsK-6PIRUhsF4f4btS7EHMRGNZhMsuvYQN58ezAE";
+
+    const supa = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ===== ユーザーID（他ファイルと共通） =====
+    function getCurrentUserId() {
+      const key = "kurudai_user_id";
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = "user_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+    const currentUserId = getCurrentUserId();
+    const MIN_REVIEWS = 3;
+
+    // ===== Supabase から自分のレビュー件数を取得 =====
+    async function fetchMyReviewCount() {
+      try {
+        const { count, error } = await supa
+          .from("reviews")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", currentUserId);
+
+        if (error) {
+          console.error("レビュー件数取得エラー", error);
+          return 0;
+        }
+        return count || 0;
+      } catch (e) {
+        console.error("fetchMyReviewCount エラー", e);
+        return 0;
+      }
+    }
+
+    // ===== 3件未満なら start.html に追い返す =====
+    (async function guardByReviewCount() {
+      const count = await fetchMyReviewCount();
+      if (count < MIN_REVIEWS) {
+        const remain = MIN_REVIEWS - count;
+        alert(
+          `まだ講義レビューが ${count}件です（あと ${remain}件）。\n` +
+          `まずは start.html から3件以上の講義レビューを登録してから、このページを利用してください。`
+        );
+        location.href = "start.html";
+      }
+    })();
+
+    // ===== 学部 → 学科の対応表 =====
+    const facultyDepartments = {
+      "文学部": ["心理学科", "情報社会学科", "国際文化学科", "社会福祉学科"],
+      "人間健康学部": ["総合子ども学科", "スポーツ医科学科"],
+      "法学部": ["法律学科", "国際政治学科"],
+      "経済学部": ["経済学科", "文化経済学科"],
+      "商学部": ["商学科"],
+      "医学部": ["医学科", "看護学科", "医療検査学科"],
+    };
+
+    const facultyButtons = document.querySelectorAll(".faculty-btn");
+    const deptCard = document.getElementById("department-card");
+    const deptTitle = document.getElementById("selected-faculty-name");
+    const deptGrid = document.getElementById("department-grid");
+
+    // 学部ボタンのクリック処理
+    facultyButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const facultyName = btn.dataset.faculty;
+        const departments = facultyDepartments[facultyName] || [];
+
+        // タイトルを更新
+        deptTitle.textContent = facultyName;
+
+        // 学科ボタンを全部作り直す
+        deptGrid.innerHTML = "";
+        departments.forEach((dept) => {
+          const deptBtn = document.createElement("button");
+          deptBtn.className = "dept-btn";
+          deptBtn.textContent = dept;
+
+          // 講義一覧ページへ遷移
+          deptBtn.addEventListener("click", () => {
+            const url =
+              "classes.html?faculty=" +
+              encodeURIComponent(facultyName) +
+              "&dept=" +
+              encodeURIComponent(dept);
+
+            location.href = url;
+          });
+
+          deptGrid.appendChild(deptBtn);
+        });
+
+        // カードを表示
+        deptCard.style.display = "block";
+        deptCard.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    // ===== グローバル検索（全学部・全学科 / Supabase） =====
+    const globalSearchForm = document.getElementById("global-search-form");
+    const globalSearchInput = document.getElementById("global-search-input");
+    const searchResultCard = document.getElementById("search-result-card");
+    const searchResultBody = document.getElementById("search-result-body");
+    const searchResultMessage = document.getElementById("search-result-message");
+
+    async function searchAllClasses(keywordRaw) {
+      const keyword = keywordRaw.trim();
+      searchResultBody.innerHTML = "";
+
+      if (!keyword) {
+        searchResultMessage.textContent = "キーワードを入力してください。";
+        searchResultCard.style.display = "block";
+        return;
+      }
+
+      try {
+        // class_name or teacher をあいまい検索（大文字小文字無視）
+        const pattern = "%" + keyword + "%";
+        const { data, error } = await supa
+          .from("reviews")
+          .select("faculty, dept, class_name, teacher")
+          .or(
+            `class_name.ilike.${pattern},teacher.ilike.${pattern}`
+          )
+          .limit(200);
+
+        if (error) {
+          console.error("検索エラー", error);
+          searchResultMessage.textContent = "検索中にエラーが発生しました。時間をおいてお試しください。";
+          searchResultCard.style.display = "block";
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          searchResultMessage.textContent = "該当する講義は見つかりませんでした。";
+          searchResultCard.style.display = "block";
+          return;
+        }
+
+        // 同じ講義（学部・学科・講義名・先生名）は1行にまとめる
+        const map = new Map();
+        data.forEach((row) => {
+          const faculty = row.faculty || "";
+          const dept = row.dept || "";
+          const className = row.class_name || "";
+          const teacher = row.teacher || "";
+          const key = faculty + "|" + dept + "|" + className + "|" + teacher;
+          if (!map.has(key)) {
+            map.set(key, { faculty, dept, className, teacher });
+          }
+        });
+
+        const results = Array.from(map.values());
+        searchResultMessage.textContent =
+          results.length +
+          " 件ヒットしました。講義名をクリックすると、その学科のページへ移動します。";
+
+        results.forEach((r) => {
+          const tr = document.createElement("tr");
+
+          const tdFaculty = document.createElement("td");
+          tdFaculty.textContent = r.faculty;
+
+          const tdDept = document.createElement("td");
+          tdDept.textContent = r.dept;
+
+          const tdClass = document.createElement("td");
+          const link = document.createElement("a");
+          link.href =
+            "classes.html?faculty=" +
+            encodeURIComponent(r.faculty) +
+            "&dept=" +
+            encodeURIComponent(r.dept);
+          link.textContent = r.className || "(講義名なし)";
+          link.style.textDecoration = "underline";
+          link.style.color = "#2563eb";
+          tdClass.appendChild(link);
+
+          const tdTeacher = document.createElement("td");
+          tdTeacher.textContent = r.teacher || "";
+
+          tr.appendChild(tdFaculty);
+          tr.appendChild(tdDept);
+          tr.appendChild(tdClass);
+          tr.appendChild(tdTeacher);
+
+          searchResultBody.appendChild(tr);
+        });
+
+        searchResultCard.style.display = "block";
+        searchResultCard.scrollIntoView({ behavior: "smooth" });
+      } catch (e) {
+        console.error("searchAllClasses で予期せぬエラー", e);
+        searchResultMessage.textContent = "検索中にエラーが発生しました。";
+        searchResultCard.style.display = "block";
+      }
+    }
+
+    if (globalSearchForm) {
+      globalSearchForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        searchAllClasses(globalSearchInput.value);
+      });
+    }
+  </script>
+</body>
+</html>
